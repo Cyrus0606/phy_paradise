@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" class="pp-light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhysicsParadise — Learn Physics Step by Step</title>
+  <!-- Apply saved theme before first paint to eliminate flash -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('pp_phy_theme_v1');
+        var r = document.documentElement;
+        r.classList.remove('pp-light', 'pp-dark', 'dark');
+        if (t === 'dark') { r.classList.add('pp-dark', 'dark'); }
+        else { r.classList.add('pp-light'); }
+      } catch (e) {}
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <!-- KaTeX for crisp publication-grade physics formulas -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body class="antialiased">
+
+  <!-- RESPONSIVE NAVBAR -->
+  <header class="sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-[64px] py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <div class="flex items-center gap-3 lg:gap-5 flex-wrap min-w-0">
+        <button type="button" onclick="resetToAllTopics()" class="flex items-center gap-2.5 shrink-0 focus:outline-none">
+          <div class="w-9 h-9 rounded-xl bg-[#2563eb] border-2 border-[#1d4ed8] flex items-center justify-center text-white shadow-sm shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
+              <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/>
+              <ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/>
+            </svg>
+          </div>
+          <span class="text-base sm:text-lg font-bold tracking-tight whitespace-nowrap">
+            Physics<span class="text-[#2563eb] dark:text-[#60a5fa]">Paradise</span>
+          </span>
+        </button>
+
+        <nav class="flex items-center gap-1 text-xs sm:text-sm font-medium flex-wrap">
+          <button type="button" onclick="resetToAllTopics()" class="hidden xl:inline-flex px-3 py-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition whitespace-nowrap">
+            Explore
+          </button>
+          <button type="button" onclick="ppScrollToTopics()" class="px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition whitespace-nowrap">
+            Topics
+          </button>
+          <button type="button" onclick="openFormulaModal('provided')" class="px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-slate-200/60 dark:hover:bg-slate-800 transition whitespace-nowrap">
+            Formulas
+          </button>
+          <button type="button" onclick="openReviewSection('errors')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-rose-500/10 hover:text-rose-500 transition whitespace-nowrap">
+            <span>Errors</span>
+            <span id="hud-err-count" class="font-mono text-xs text-rose-500 bg-rose-500/15 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+          <button type="button" onclick="openReviewSection('bookmarks')" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl hover:bg-amber-500/10 hover:text-amber-500 transition whitespace-nowrap">
+            <span>Saved</span>
+            <span id="hud-bm-count" class="font-mono text-xs text-amber-600 dark:text-amber-400 bg-amber-500/15 px-1.5 py-0.5 rounded-full">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap ml-auto">
+        <button id="hud-star-btn" type="button" onclick="toggleStarCurrentQuestion()" class="hidden"></button>
+
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full pp-surface text-xs font-medium whitespace-nowrap">
+          <span id="hud-score" class="font-mono text-[#2563eb] dark:text-[#60a5fa]">0</span>
+          <span class="pp-muted -ml-1">pts</span>
+          <span class="pp-muted">|</span>
+          <span id="hud-flame">🔥</span>
+          <span id="hud-streak" class="font-mono text-amber-500">0</span>
+        </div>
+
+        <button id="pp-theme-toggle" type="button" onclick="togglePhysicsTheme()"
+          class="w-9 h-9 rounded-full flex items-center justify-center pp-btn-secondary text-sm shrink-0">
+          🌙
+        </button>
+
+        <button id="hud-acc-btn" type="button" onclick="openAccountModal()"
+          class="flex items-center gap-2 pl-2 pr-4 py-1.5 rounded-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-xs sm:text-sm font-medium shadow-sm transition shrink-0 whitespace-nowrap">
+          <span id="hud-acc-avatar" class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-semibold">L</span>
+          <span id="hud-acc-label">Log in</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- SCREEN 1: HOME HUB -->
+    <section id="screen-home" class="space-y-12">
+      <div class="pp-card p-7 sm:p-10 lg:p-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+              Practice Physics<br>step by <span class="text-[#2563eb] dark:text-[#60a5fa]">step.</span>
+            </h1>
+            <p class="text-base pp-subtext max-w-lg leading-relaxed">
+              Build a deep, solid understanding of how the physical world works. Review key equations, practice active recall, and work through problems with instant explanations.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-2">
+              <button type="button" onclick="ppScrollToTopics()" class="pp-btn-primary px-8 py-3.5 text-base">
+                Start Learning
+              </button>
+              <button type="button" onclick="openFormulaModal('must_memorize')" class="pp-btn-secondary px-7 py-3.5 text-base">
+                Formula Sheet
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5">
+            <div id="pp-mini-lab" class="pp-surface rounded-2xl p-5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SEPARATED COMPULSORY & ELECTIVE HUB SECTIONS -->
+      <div id="hub-sections-wrapper" class="space-y-12">
+        <!-- Compulsory Part -->
+        <div class="space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Core Units</h2>
+              <p class="text-sm pp-subtext mt-1">Start with the fundamentals—from heat and motion to waves, circuits, and nuclear physics.</p>
+            </div>
+          </div>
+          <div id="topic-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+
+        <!-- Elective Part -->
+        <div class="space-y-5 pt-4 border-t pp-divider">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Elective Units</h2>
+              <p class="text-sm pp-subtext mt-1">Go deeper into quantum physics, atomic models, and how we generate and use energy.</p>
+            </div>
+          </div>
+          <div id="elective-hub-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+        </div>
+      </div>
+
+      <!-- Submode Picker View -->
+      <div id="topic-submodes-view" class="hidden pp-card p-6 sm:p-8 space-y-6"></div>
+    </section>
+
+    <!-- SCREEN 2: TOPIC WORKSPACE -->
+    <section id="screen-topic" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="openPhysicsTopic(ppState.activeTopicId)" class="text-sm pp-subtext hover:underline">
+          ← Back to Unit
+        </button>
+        <div class="inline-flex flex-wrap rounded-xl pp-tab-bar p-1 gap-1">
+          <button id="ws-tab-sheet" type="button" onclick="switchTopicSub('sheet')">Concept Sheet</button>
+          <button id="ws-tab-recall" type="button" onclick="switchTopicSub('recall')">Formula Recall</button>
+          <button id="ws-tab-quiz" type="button" onclick="switchTopicSub('quiz')">Practice Quiz</button>
+          <button id="ws-tab-flashcards" type="button" onclick="switchTopicSub('flashcards')" class="hidden">Flashcards</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <h2 id="topic-ws-title" class="text-2xl sm:text-3xl font-bold"></h2>
+        <p id="topic-ws-sub" class="text-sm pp-subtext"></p>
+      </div>
+
+      <!-- Panel 1: Concept & Formula Sheet -->
+      <div id="ws-panel-sheet" class="pp-card p-6 sm:p-7 space-y-5">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b pp-divider text-xs pp-muted">
+                <th class="py-2.5 px-3">Concept / Law</th>
+                <th class="py-2.5 px-3">Formula / Relation</th>
+                <th class="py-2.5 px-3">Key Notes</th>
+              </tr>
+            </thead>
+            <tbody id="ws-sheet-body"></tbody>
+          </table>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-1">
+          <button type="button" onclick="switchTopicSub('recall')" class="pp-btn-secondary px-5 py-2.5 text-sm">Try Formula Recall →</button>
+          <button type="button" onclick="switchTopicSub('quiz')" class="pp-btn-primary px-5 py-2.5 text-sm">Launch Practice Quiz →</button>
+        </div>
+      </div>
+
+      <!-- Panel 2: Formula & Concept Typing Recall -->
+      <div id="ws-panel-recall" class="hidden pp-card p-6 sm:p-7 space-y-5">
+        <div class="flex items-center justify-between text-xs pp-muted">
+          <span>Active Recall</span>
+          <span id="ws-recall-count" class="font-mono">Recall #1</span>
+        </div>
+        <div class="pp-surface rounded-2xl p-6 text-center space-y-2">
+          <div id="ws-recall-prompt" class="text-lg sm:text-xl font-semibold"></div>
+          <p id="ws-recall-sub" class="text-xs sm:text-sm pp-muted"></p>
+        </div>
+        <div class="space-y-3">
+          <input id="ws-recall-input" type="text" placeholder="Type your answer and press Enter..." class="w-full px-4 py-3 rounded-xl pp-input font-mono text-sm sm:text-base" autocomplete="off" />
+          <div id="ws-recall-submit-wrap">
+            <button type="button" onclick="gradeRecallCard()" class="pp-btn-primary px-6 py-2.5 text-sm">Check Answer (Enter)</button>
+          </div>
+        </div>
+        <div id="ws-recall-fb" class="hidden">
+          <div id="ws-recall-fb-title"></div>
+          <div id="ws-recall-fb-details" class="space-y-1"></div>
+          <div class="pt-2">
+            <button type="button" onclick="nextRecallCard()" class="pp-btn-primary px-5 py-2 text-xs sm:text-sm">Next Card (Enter) →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: Multiple-Choice Practice Quiz -->
+      <div id="ws-panel-quiz" class="hidden pp-card p-6 sm:p-7 space-y-5">
+        <div id="ws-quiz-pool-bar" class="hidden"></div>
+        <div class="flex items-center justify-between gap-2 text-xs pp-muted">
+          <span id="ws-quiz-cat"></span>
+          <span id="ws-quiz-count" class="font-mono">Question #1</span>
+        </div>
+        <div class="pp-surface rounded-2xl p-5 sm:p-6">
+          <div id="ws-quiz-prompt"></div>
+        </div>
+        <div id="ws-quiz-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="ws-quiz-fb" class="hidden">
+          <div id="ws-quiz-fb-title"></div>
+          <p id="ws-quiz-fb-details" class="text-sm leading-relaxed"></p>
+          <div class="pt-1">
+            <button type="button" onclick="nextTopicQuiz()" class="pp-btn-primary px-5 py-2 text-xs sm:text-sm">Next Question →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: Clickable Flashcards & Extended Bank -->
+      <div id="ws-panel-flashcards" class="hidden pp-card p-6 sm:p-7 space-y-5"></div>
+    </section>
+
+    <!-- SCREEN 3: ERROR LOG & SAVED REVIEW HUB -->
+    <section id="screen-review" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="resetToAllTopics()" class="text-sm pp-subtext hover:underline">← Back to Hub</button>
+        <div class="inline-flex rounded-xl pp-tab-bar p-1 gap-1">
+          <button id="rev-tab-errors" type="button" onclick="openReviewSection('errors')">Error Log</button>
+          <button id="rev-tab-bookmarks" type="button" onclick="openReviewSection('bookmarks')">Saved</button>
+        </div>
+      </div>
+
+      <div id="rev-list-view" class="pp-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b pp-divider">
+          <div>
+            <h2 id="rev-title" class="text-xl sm:text-2xl font-bold"></h2>
+            <p id="rev-subtitle" class="text-sm pp-subtext mt-0.5"></p>
+          </div>
+          <button id="rev-start-drill-btn" type="button" onclick="startReviewDrill()" class="pp-btn-primary px-5 py-2.5 text-sm">
+            Practice These Questions →
+          </button>
+        </div>
+        <div id="rev-items-container" class="space-y-3"></div>
+      </div>
+
+      <div id="rev-drill-view" class="hidden pp-card p-6 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pp-muted">
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="exitReviewDrill()" class="pp-btn-secondary px-3 py-1 text-xs">← Back to List</button>
+            <span id="rev-drill-mode-tag"></span>
+          </div>
+          <span id="rev-drill-count" class="font-mono">Review #1</span>
+        </div>
+        <div class="pp-surface rounded-2xl p-5 sm:p-6">
+          <div id="rev-drill-prompt"></div>
+        </div>
+        <div id="rev-drill-options" class="grid grid-cols-1 gap-3"></div>
+        <div id="rev-drill-reveal-wrap" class="hidden">
+          <button type="button" onclick="revealOpenEndedReview()" class="pp-btn-primary px-5 py-2.5 text-sm">Reveal Model Answer</button>
+        </div>
+        <div id="rev-drill-fb" class="hidden">
+          <div id="rev-drill-fb-title"></div>
+          <div id="rev-drill-fb-details" class="space-y-1.5"></div>
+          <div class="flex flex-wrap gap-2.5 pt-2">
+            <button id="rev-drill-clear-btn" type="button" onclick="markErrorMasteredAndNext()" class="hidden px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-medium transition">
+              ✓ Mastered (Remove from Errors)
+            </button>
+            <button type="button" onclick="nextReviewDrillQuestion()" class="pp-btn-primary px-5 py-2 text-xs sm:text-sm">Next Question →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FORMULA & CONSTANTS MODAL -->
+  <div id="formula-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pp-card max-w-4xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b pp-divider flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-bold">Physics Formula &amp; Constants Reference</h3>
+          <p class="text-xs pp-muted">Standard reference equations, must-know formulas, and physical constants in one place.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex rounded-xl pp-tab-bar p-0.5 gap-1">
+            <button id="ftab-provided" type="button" onclick="renderFormulaTab('provided')">Standard Sheet</button>
+            <button id="ftab-must_memorize" type="button" onclick="renderFormulaTab('must_memorize')">Must Memorize</button>
+            <button id="ftab-constants" type="button" onclick="renderFormulaTab('constants')">Constants</button>
+          </div>
+          <button type="button" onclick="closeFormulaModal()" class="text-2xl px-2 pp-muted hover:opacity-75">&times;</button>
+        </div>
+      </div>
+      <div class="p-5 overflow-y-auto">
+        <table class="w-full text-left border-collapse">
+          <tbody id="formula-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT MODAL -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="pp-card max-w-md w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-5 border-b pp-divider flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-lg font-bold">Student Account &amp; Progress</h3>
+          <p class="text-xs pp-muted">Save your score, error log, saved questions, and unit progress.</p>
+        </div>
+        <button type="button" onclick="closeAccountModal()" class="text-2xl px-2 pp-muted hover:opacity-75">&times;</button>
+      </div>
+      <div id="acc-modal-body" class="p-5 space-y-4 text-sm overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- MODULAR TOPIC & ENGINE SCRIPTS -->
+  <script src="topic_heat.js?v=4"></script>
+  <script src="topic_mechanics.js?v=4"></script>
+  <script src="topic_waves.js?v=4"></script>
+  <script src="topic_em.js?v=4"></script>
+  <script src="topic_nuclear.js?v=4"></script>
+  <script src="topic_electives.js?v=4"></script>
+  <script src="core_engine.js?v=4"></script>
+  <script src="topic_hub.js?v=4"></script>
+  <script src="accounts_review.js?v=4"></script>
+
+</body>
+</html>
